@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Hjem{% endblock %}
+
+{% block content %}
+    <h1>Velkommen, {{ name }}!</h1>
+
+    <div class="search-wrapper">
+        <label for="book-search">Søk etter bok eller forfatter...</label>
+
+        <input
+            type="search"
+            id="book-search"
+            placeholder="Skriv inn søket ditt"
+            autocomplete="off"
+            aria-controls="search-results"
+            aria-expanded="false"
+        >
+
+        <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/search.js') }}" defer></script>
+
+    <section>
+        <h2>Populære bøker:</h2>
+
+        <div id="popular-books" class="book-row">
+            <p>Laster populære bøker...</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Nylig publisert:</h2>
+
+        <div id="new-books" class="book-row">
+            <p>Laster nye bøker...</p>
+        </div>
+    </section>
+
+    <section>
+        <h2>Oppdag flere bøker:</h2>
+
+        <div id="discover-books" class="book-row">
+            <p>Laster bokforslag...</p>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/books.js') }}" defer></script>
+
+{% endblock %}

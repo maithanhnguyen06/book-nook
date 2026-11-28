@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Mine utlån{% endblock %}
+
+{% block content %}
+    <h1>Mine utlån</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if loans %}
+        <div class="book-grid">
+            {% for loan in loans %}
+                <article class="book-card">
+                    <a href="{{ url_for('book_detail', book_id=loan.book_id)}}">
+
+                        {% if loan.cover_url %}
+                            <img
+                                src="{{ loan.cover_url }}"
+                                alt="Omslaget til {{ loan.title }}"
+                            >
+                        {% else %}
+                            <div class="no-cover">Omslag mangler</div>
+                        {% endif %}
+
+                        <h2>{{ loan.title }}</h2>
+                    </a>
+                    
+                    <p>{{ loan.author or "Ukjent forfatter" }}</p>
+                    <p>Lånt: {{ loan.loan_date }}</p>
+
+                    {% if loan.returned_at %}
+                        <p>Levert tilbake: {{ loan.returned_at }}</p>
+                    {% else %}
+                        <p>Status: På utlån</p>
+
+                        <form
+                            method="post"
+                            action="{{ url_for('return_book', loan_id=loan.id) }}"
+                        >
+                            <button type="submit">Lever tilbake</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+
+    {% else %}
+        <p>Du har ingen utlån ennå</p>
+    {% endif %}
+
+{% endblock %}

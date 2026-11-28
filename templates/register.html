@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Registrering{% endblock %}
+
+{% block content %}
+    <h1>Opprett konto</h1>
+    
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('register') }}">
+        <label for="name">Navn</label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            required
+        >
+
+        <label for="email">E-post</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            required
+        >
+
+        <label for="password">Passord</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            minlength="8"
+            required
+        >
+
+        <button type="submit">Registrer</button>
+    </form>
+
+    <p>
+        Har du allerede en konto?
+        <a href="{{ url_for('login') }}">Klikk her for å logge inn</a>
+    </p>
+
+{% endblock %}

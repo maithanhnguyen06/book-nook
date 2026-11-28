@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Logg inn{% endblock %}
+
+{% block content %}
+    <h1>Logg inn</h1>
+    
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('login') }}">
+        <label for="email">E-post</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            autocomplete="email"
+            required
+        >
+
+        <label for="password">Passord</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit">Logg inn</button>
+    </form>
+
+    <p>
+        Har du ikke konto?
+        <a href="{{ url_for('register') }}">Registrer deg her</a>
+    </p>
+
+{% endblock %}

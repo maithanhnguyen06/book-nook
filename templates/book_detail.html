@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+    <a class="back-button" href="{{ url_for('books') }}">Tilbake til bøker</a>
+
+    <section class="book-details">
+        {% if book.cover_url %}
+            <img
+                src="{{ book.cover_url }}"
+                alt="Omslaget til {{ book.title }}"
+            >
+        {% else %}
+            <p>Omslaget mangler</p>
+        {% endif %}
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="flash-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form
+            method="post"
+            action="{{ url_for('add_to_reading_list', book_id=book.id) }}"
+        >
+            <button type="submit">Legg til i leselisten</button>
+        </form>
+
+        <form
+            method="post"
+            action="{{ url_for('borrow_book', book_id =book.openlibrary_key.rsplit('/', 1)[-1]) }}"
+        >
+            <button class="borrow-button" type="submit">Legg til i utlån</button>
+        </form>
+
+        <div>
+            <h1>{{ book.title }}</h1>
+            <p><strong>Forfatter:</strong> {{ book.author or "Ukjent forfatter" }}</p>
+            <p><strong>Utgivelsesår:</strong> {{book.publication_year or "Ukjent" }}</p>
+        </div>
+    </section>
+
+{% endblock %}

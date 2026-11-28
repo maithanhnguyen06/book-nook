@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Book Nook{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="logo" href="/">
+            <img
+                src="{{ url_for('static', filename='images/icon.png') }}"
+                alt="Book Nook-logo"
+            >
+        </a>
+
+        <div class="nav-links">
+            {% if session.get("role") == "admin" %}
+                <a href="{{ url_for('admin_dashboard') }}">Admin</a>
+            {% endif %}
+            <a href="/">Hjem</a>
+            <a href="/books">Bøker</a>
+            <a href="/reading-list">Leseliste</a>
+            <a href="/loans">Utlån</a>
+            <a href="/profile">Profil</a>
+        </div>
+
+        <a class="logout" href="{{ url_for('logout') }}">
+            Logg ut
+        </a>
+    </nav>
+        
+    <hr>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

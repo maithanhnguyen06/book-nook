@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Kontoinnstillinger{% endblock %}
+
+{% block content %}
+    <h1>Kontoinnstillinger</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section>
+        <h2>Endre navn og e-post</h2>
+
+        <form method="post" action="{{ url_for('account_settings') }}">
+            <input type="hidden" name="action" value="update_profile">
+
+            <label for="name">Navn</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                value="{{ name }}"
+                required
+            >
+
+            <label for="email">E-post</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ email }}"
+                required
+            >
+
+            <button type="submit">Lagre endringer</button>
+        </form>
+    </section>
+
+    <section>
+        <h2>Endre passord</h2>
+
+        <form method="post" action="{{ url_for('account_settings') }}">
+            <input type="hidden" name="action" value="change_password">
+
+            <label for="current-password">Nåværende passord</label>
+            <input
+                type="password"
+                id="current-password"
+                name="current_password"
+                autocomplete="current-password"
+                required
+            >
+
+            <label for="new-password">Nytt passord</label>
+            <input
+                type="password"
+                id="new-password"
+                name="new_password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <label for="confirm-password">Gjenta nytt passord</label>
+            <input
+                type="password"
+                id="confirm-password"
+                name="confirm_password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <button type="submit">Endre passord</button>
+        </form>
+    </section>
+
+    <p>
+        <a href="{{ url_for('profile') }}">Tilbake til profilen</a>
+    </p>
+{% endblock %}

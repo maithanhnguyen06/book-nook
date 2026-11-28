@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Profil{% endblock %}
+
+{% block content %}
+    <h1>Profil</h1>
+
+    <section>
+        <h2>Kontoinformasjon</h2>
+        <p><strong>Navn:</strong> {{ name }}</p>
+        <p><strong>E-post:</strong> {{ email }}</p>
+
+        <a class="settings-button" href="{{ url_for('account_settings') }}">
+            Kontoinnstillinger
+        </a>
+    </section>
+
+    <section>
+        <h2>Tidligere utlån</h2>
+
+        {% if returned_books %}
+            <div class="book-grid">
+                {% for book in returned_books %}
+                    <article class="book-card">
+                        <a href="{{ url_for('book_detail', book_id=book.id) }}">
+                            {% if book.cover_url %}
+                                <img
+                                    src="{{ book.cover_url }}"
+                                    alr="Omslaget til {{ book.title }}"
+                                >
+                            {% else %}
+                                <div class="no-cover">Omslag mangler</div>
+                            {% endif %}
+
+                            <h3>{{ book.title }}</h3>
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        
+        {% else %}
+            <p>Bøkene du har lånt tidligere, vises her</p>
+        {% endif %}
+    </section>
+
+{% endblock %}

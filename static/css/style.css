@@ -1,0 +1,565 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0 1.5rem 2rem;
+    font-family: Arial, sans-serif;
+    background-color: #f4f1e8;
+    color: #29251f;
+    line-height: 1.5;
+}
+
+main {
+    width: min(100%, 1200px);
+    margin: 0 auto;
+}
+
+h1,
+h2,
+h3 {
+    line-height: 1.25;
+}
+
+h1 {
+    margin-top: 1.5rem;
+    color: #3c3026;
+}
+
+section {
+    margin: 2rem 0;
+}
+
+/* Navigasjonsmeny */
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 0;
+}
+
+.navbar img {
+    display: block;
+    width: 120px;
+    height: auto;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.navbar a {
+    color: #44372c;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.navbar a:hover,
+.navbar a:focus-visible {
+    color: #9a603d;
+    text-decoration: underline;
+}
+
+.logout {
+    white-space: nowrap;
+}
+
+hr {
+    max-width: 1200px;
+    margin: 0 auto;
+    border: 0;
+    border-top: 1px solid #d8cec0;
+}
+
+.navbar a.logout {
+    display: inline-block;
+    padding: 0.65rem 1rem;
+    border-radius: 6px;
+    background-color: #73513b;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.navbar a.logout:hover,
+.navbar a.logout:focus-visible {
+    background-color: #5d402f;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.navbar a.logout:active {
+    transform: translateY(1px);
+}
+
+/* Bøker og profil */
+.book-row,
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 190px));
+    justify-content: start;
+    gap: 1.25rem;
+    padding: 1rem 0;
+}
+
+.book-card {
+    min-width: 0;
+    padding: 0.75rem;
+    overflow: hidden;
+    background-color: #fffdf8;
+    border: 1px solid #e6ded2;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgb(54 39 25 / 8%);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px rgb(54 39 25 / 15%);
+}
+
+.book-card img,
+.no-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 6px;
+}
+
+.book-card img {
+    object-fit: cover;
+    background-color: #eee8dd;
+}
+
+.no-cover {
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    background-color: #eee8dd;
+    color: #65594d;
+    text-align: center;
+}
+
+.book-card a,
+.book-details-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+
+.book-card h2,
+.book-card h3 {
+    margin: 0.75rem 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.book-card a:hover h2,
+.book-card a:hover h3,
+.book-card a:focus-visible h2,
+.book-card a:focus-visible h3 {
+    color: #8a5234;
+    text-decoration: underline;
+}
+
+.book-card p {
+    margin: 0.25rem 0;
+    color: #655d54;
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+
+/* Bokdetaljside */
+.book-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+.book-detail img {
+    width: min(260px, 35%);
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgb(54 39 25 / 14%);
+}
+
+/* Tilbakeknapp */
+.back-button {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid #d8cec0;
+    border-radius: 5px;
+    background-color: transparent;
+    color: #65594d;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+.back-button:hover {
+    background-color: #eee8dd;
+    color: #3c3026;
+}
+
+/* Søkefelt*/
+.search-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 1.5rem 0;
+}
+
+.search-wrapper label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: #44372c;
+    font-weight: 600;
+}
+
+.search-wrapper input {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid #cfc3b5;
+    border-radius: 8px;
+    background-color: #fffdf8;
+    color: #29251f;
+    font: inherit;
+    box-shadow: 0 2px 6px rgb(54 39 25 / 8%);
+}
+
+.search-wrapper input:focus {
+    outline: 3px solid rgb(154 96 61 / 20%);
+    border-color: #9a603d;
+}
+
+.search-results {
+    position: absolute;
+    z-index: 10;
+    top: 100%;
+    right: 0;
+    left: 0;
+    max-height: 360px;
+    overflow-y: auto;
+    margin: 0.35rem 0 0;
+    padding: 0.35rem;
+    list-style: none;
+    background-color: #fffdf8;
+    border: 1px solid #d8cec0;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgb(54 39 25 / 15%);
+}
+
+.search-results li a,
+.search-result-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem;
+    border-radius: 5px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.search-results li a:hover,
+.search-results li a:focus-visible {
+    background-color: #f4f1e8;
+}
+
+.search-result-cover {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 3px;
+    background-color: #eee8dd;
+}
+
+.search-result-link > span {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.search-result-link strong {
+    color: #3c3026;
+}
+
+.search-result-link span span {
+    color: #655d54;
+    font-size: 0.9rem;
+}
+
+.search-message {
+    padding: 0.65rem;
+    color: #655d54;
+}
+
+/* Sortering */
+.sort-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin: 1rem 0 1.5rem;
+}
+
+.sort-form select,
+.sort-form button {
+    min-height: 42px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #cfc3b5;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.sort-form select {
+    background-color: #fffdf8;
+    color: #29251f;
+}
+
+.sort-form button {
+    border-color: #73513b;
+    background-color: #73513b;
+    color: white;
+    cursor: pointer;
+}
+
+.sort-form button:hover {
+    background-color: #5d402f;
+}
+
+/* Innlogging, registrering og andre skjemaer */
+form:not(.sort-form) {
+    max-width: 450px;
+}
+
+form:not(.sort-form) label {
+    display: block;
+    margin: 0.9rem 0 0.3rem;
+    font-weight: 600;
+}
+
+form:not(.sort-form) input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.6rem;
+    border: 1px solid #cfc3b5;
+    border-radius: 6px;
+    background-color: #fffdf8;
+    font: inherit;
+}
+
+form:not(.sort-form) button {
+    margin-top: 1rem;
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    background-color: #73513b;
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+form:not(.sort-form) button:hover {
+    background-color: #5d402f;
+}
+
+/* Utlån */
+.borrow-button {
+    padding: 0.8rem 1.2rem;
+    border: 0;
+    border-radius: 6px;
+    background-color: #73513b;
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.borrow-button:hover {
+    background-color: #5d402f;
+}
+
+/* Flash-meldinger */
+.flash-message {
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d8b878;
+    border-radius: 6px;
+    background-color: #fff4d6;
+    color: #5a4218;
+}
+
+/* Kontoinnstillinger */
+.settings-button {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-radius: 6px;
+    background-color: #73513b;
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.settings-button:hover {
+    background-color: #5d402f;
+}
+
+/* Administrasjon */
+.admin-page {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+}
+
+.admin-page h1 {
+    margin-top: 1.5rem;
+}
+
+.admin-page section {
+    margin: 1.5rem 0;
+}
+
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
+}
+
+.admin-menu-link {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    padding: 1rem 1.2rem;
+    border: 1px solid #d8cec0;
+    border-radius: 8px;
+    background-color: #fffdf8;
+    color: #44372c;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 2px 6px rgb(54 39 25 / 8%);
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.admin-menu-link:hover,
+.admin-menu-link:focus-visible {
+    background-color: #eee8dd;
+    transform: translateY(-2px);
+}
+
+.admin-user-list {
+    width: 100%;
+    max-width: 750px;
+    margin: 1.5rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-user-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    padding: 1rem;
+    border: 1px solid #e6ded2;
+    border-radius: 8px;
+    background-color: #fffdf8;
+}
+
+.admin-user-list li a {
+    display: flex;
+    flex-direction: column;
+    color: #44372c;
+    text-decoration: none;
+}
+
+.admin-user-list li a:hover {
+    text-decoration: underline;
+}
+
+.admin-user-name {
+    font-weight: 700;
+}
+
+.admin-user-email {
+    color: #655d54;
+    font-size: 0.9rem;
+}
+
+.admin-user-role {
+    padding: 0.25rem 0.55rem;
+    border-radius: 5px;
+    background-color: #eee8dd;
+    color: #5d402f;
+    font-size: 0.85rem;
+}
+
+.admin-info {
+    width: 100%;
+    max-width: 750px;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 1px solid #e6ded2;
+    border-radius: 8px;
+    background-color: #fffdf8;
+}
+
+.admin-loans-page {
+    width: 100%;
+}
+
+.admin-loans-page .book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 260px));
+    justify-content: start;
+    gap: 1.25rem;
+}
+
+.admin-loan-card {
+    width: 100%;
+}
+
+.admin-loan-card img,
+.admin-loan-card .no-cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.admin-loan-card p {
+    overflow-wrap: anywhere;
+}
+
+/* Tilbake-lenker */
+.admin-back-link {
+    display: inline-block;
+    margin-top: 1.5rem;
+    color: #73513b;
+    text-decoration: none;
+}
+
+.admin-back-link:hover,
+.admin-back-link:focus-visible {
+    text-decoration: underline;
+}
+

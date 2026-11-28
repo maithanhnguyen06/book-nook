@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Administrasjon{% endblock %}
+
+{% block content %}
+    <section class="admin-page admin-user-detail-page">
+        <h1>{{ user.name }}</h1>
+
+        <section class="admin-info">
+            <h2>Kontoinformasjon</h2>
+            <p><strong>E-post:</strong> {{ user.email }}</p>
+            <p><strong>Rolle:</strong> {{ user.role }}</p>
+        </section>
+
+        <section>
+            <h2>Utlån</h2>
+
+            {% if loans %}
+                <div class="book-grid">
+                    {% for loan in loans %}
+                        <article class="book-card">
+                            {% if loan.cover_url %}
+                                <img
+                                    src="{{ loan.cover_url }}"
+                                    alt="Omslaget til {{ loan.title }}"
+                                >
+                            {% else %}
+                                <div class="no-cover">Omslag mangler</div>
+                            {% endif %}
+
+                            <h3>{{ loan.title }}</h3>
+                            <p>{{ loan.author or "Ukjent forfatter" }}</p>
+                            <p>Lånt: {{ loan.loan_date }}</p>
+
+                            {% if loan.returned_at %}
+                                <p>Levert tilbake: {{ loan.returned_at }}</p>
+                            {% else %}
+                                <p>Status: På utlån</p>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p>Denne brukeren har ingen utlån</p>
+            {% endif %}
+        </section>
+
+        <a class="admin-back-link" href="{{ url_for('admin_users') }}">
+            Tilbake til brukerliste
+        </a>
+    </section>
+{% endblock %}
