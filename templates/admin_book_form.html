@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Rediger bok{% else %}Legg til bok{% endif %}{% endblock %}
+
+{% block content %}
+<section class="admin-page">
+    <h1>{% if is_edit %}Rediger bok{% else %}Legg til bok{% endif %}</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="flash-message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="post">
+        <label for="title">Tittel</label>
+        <input
+            type="text"
+            id="title"
+            name="title"
+            value="{{ book.get('title', '') }}"
+            required
+        >
+
+        <label for="author">Forfatter</label>
+        <input
+            type="text"
+            id="author"
+            name="author"
+            value="{{ book.get('author', '') }}"
+        >
+
+        <label for="publication_year">Publiseringsår</label>
+        <input
+            type="number"
+            id="publication_year"
+            name="publication_year"
+            value="{{ book.get('publication_year') or '' }}"
+            min="0"
+            max="9999"
+        >
+
+        <label for="cover_url">Omslagsadresse (URL)</label>
+        <input
+            type="url"
+            id="cover_url"
+            name="cover_url"
+            value="{{ book.get('cover_url', '') }}"
+        >
+
+        <button type="submit">Lagre</button>
+    </form>
+
+    <p><a class="admin-back-link" href="{{ url_for('admin_books') }}">Tilbake til boklisten</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Administrer bøker{% endblock %}
+
+{% block content %}
+    <section class="admin-page">
+        <h1>Administrer bøker</h1>
+
+        <p>
+            <a class="admin-menu-link" href="{{ url_for('admin_new_book') }}">
+                Legg til bok
+            </a>
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p class="flash-message">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% if books %}
+            <ul class="admin-user-list">
+                {% for book in books %}
+                    <li>
+                        <div>
+                            <strong>{{ book.title }}</strong>
+                            <span>{{ book.author or "Ukjent forfatter" }}</span>
+                            <span>{{ book.publication_year or "Ukjent år" }}</span>
+                        </div>
+
+                        <div>
+                            <a href="{{ url_for('admin_edit_book', book_id=book.id) }}">
+                                Rediger
+                            </a>
+
+                            <form
+                                method="post"
+                                action="{{ url_for('admin_delete_book', book_id=book.id) }}"
+                                onsubmit="return confirm('Vil du slette denne boka?');"
+                            >
+                                <button type="submit">Slett</button>
+                            </form>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Ingen bøker er registrert</p>
+        {% endif %}
+
+        <p>
+            <a class="admin-back-link" href="{{ url_for('admin_dashboard') }}">Tilbake til administrasjon</a>
+        </p>
+    </section>
+{% endblock %}

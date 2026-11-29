@@ -1,20 +1,46 @@
 {% extends "base.html" %}
 
-{% block title %}Administrasjon{% endblock %}
+{% block title %}Administrer brukere{% endblock %}
 
 {% block content %}
-    <section class="admin-page admin-users-page">
+    <section class="admin-page">
         <h1>Registrerte brukere</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="flash-message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
 
         {% if users %}
             <ul class="admin-user-list">
                 {% for user in users %}
                     <li>
-                        <a href="{{ url_for('admin_user_detail', user_id=user.id) }}">
-                            <span class="admin-user-name">{{ user.name }}</span>
-                            <span class="admin-user-email">{{ user.email }}</span>
-                        </a>
-                        <span class="admin-user-role">{{ user.role }}</span>
+                        <div>
+                            <a href="{{ url_for('admin_user_detail', user_id=user.id) }}">
+                                <span class="admin-user-name">{{ user.name }}</span>
+                                <span class="admin-user-email">{{ user.email }}</span>
+                            </a>
+                            <span class="admin-user-role">{{ user.role }}</span>
+                        </div>
+
+                        <div class="admin-user-actions">
+                            <a href="{{ url_for('admin_edit_user', user_id=user.id) }}">
+                                Rediger
+                            </a>
+
+                            {% if user.role != "admin" %}
+                                <form
+                                    method="post"
+                                    action="{{ url_for('admin_delete_user', user_id=user.id) }}"
+                                    onsubmit="return confirm('Slette brukeren og brukerens utlån og leseliste?');"
+                                >
+                                    <button type="submit">Slett</button>
+                                </form>
+                            {% endif %}
+                        </div>
                     </li>
                 {% endfor %}
             </ul>
@@ -22,8 +48,10 @@
             <p>Det er ingen registrerte brukere</p>
         {% endif %}
 
-        <a class="admin-back-link" href="{{ url_for('admin_dashboard') }}">
-            Tilbake til administrasjon
-        </a>
+        <p>
+            <a class="admin-back-link" href="{{ url_for('admin_dashboard') }}">
+                Tilbake til administrasjon
+            </a>
+        </p>
     </section>
 {% endblock %}
