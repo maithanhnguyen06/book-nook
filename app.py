@@ -2,7 +2,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-import click, requests
+import click, requests, uuid
 from flask import Flask, render_template, jsonify, request, redirect, url_for, flash, session, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
@@ -861,6 +861,232 @@ def admin_user_detail(user_id):
         user=user,
         loans=loans
     )
+
+@app.route("/admin/users/<int:user_id>/edit", methods=["GET", "POST"])
+@admin_required
+def admin_edit_user(user_id):
+    with closing(get_db()) as connection:
+        user = connection.execute("""
+            SELECT id, name, email, role
+            FROM users
+            WHERE id = ?
+        """, (user_id,)).fetchone()
+
+    if user is None:
+        abort(404)
+
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+
+        if not name or not email:
+            flash("Navn og e-post må fylles u.")
+            return render_template("admin_edit_user.html", user=user)
+
+        try:
+            with closing(get_db()) as connection:
+                with connection:
+                    connection.execute("""
+                        UPDATE users
+                        SET name = ?, email = ?
+                        WHERE id = ?
+                    """, (name, email, user_id))
+
+            flash("Brukerinformasjonen er oppdatert")
+            return redirect(
+                url_for("admin_user_detail", user_id=user_id)
+            )
+
+        except sqlite3.IntegrityError:
+            flash("E-postadressen er allerede brukt")
+            return render_template("admin_edit_user.html", user=user)
+
+    return render_template("admin_edit_user.html", user=user)
+
+
+@app.route("/admin/users/<int:user_id>/delete", methods=["POST"])
+@admin_required
+def admin_delete_user(user_id):
+    if user_id == session["user_id"]:
+        flash("Du kan ikke slette kontoen du er logget inn med")
+        return redirect(url_for("admin_users"))
+
+    with closing(get_db()) as connection:
+        user = connection.execute("""
+            SELECT id, role
+            FROM users
+            WHERE id = ?
+        """, (user_id,)).fetchone()
+
+        if user is None:
+            abort(404)
+
+        if user["role"] == "admin":
+            flash("Adminbrukeren kan ikke slettes her")
+            return redirect(url_for("admin_users"))
+
+        with connection:
+            connection.execute(
+                "DELETE FROM loans WHERE user_id = ?",
+                (user_id,)
+            )
+            connection.execute(
+                "DELETE FROM reading_list WHERE user_id = ?",
+                (user_id,)
+            )
+            connection.execute(
+                "DELETE FROM users WHERE id = ?",
+                (user_id,)
+            )
+
+    flash("Brukeren og brukerens utlån og leseliste er slettet")
+    return redirect(url_for("admin_users"))
+
+@app.route("/admin/books")
+@admin_required
+def admin_books():
+    with closing(get_db()) as connection:
+        rows = connection.execute("""
+            SELECT openlibrary_key, title, author, cover_url, publication_year
+            FROM books
+            ORDER BY title COLLATE NOCASE
+        """).fetchall()
+
+    books_list = []
+
+    for row in rows:
+        book = dict(row)
+        book["id"] = book["openlibrary_key"].rsplit("/", 1)[-1]
+        books_list.append(book)
+
+    return render_template("admin_books.html", books=books_list)
+
+@app.route("/admin/books/new", methods=["GET", "POST"])
+@admin_required
+def admin_new_book():
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        author = request.form.get("author", "").strip()
+        cover_url = request.form.get("cover_url", "").strip() or None
+        year_text = request.form.get("publication_year", "").strip()
+
+        if not title:
+            flash("Tittel må fylles ut")
+            return render_template("admin_book_form.html", book=request.form, is_edit=False)
+
+        try:
+            year = int(year_text) if year_text else None
+            if year is not None and not 0 <= year <= 9999:
+                raise ValueError
+        except ValueError:
+            flash("Publiseringsåret må være et gyldig årstall")
+            return render_template("admin_book_form.html", book=request.form, is_edit=False)
+
+        book_key = f"/works/LOCAL-{uuid.uuid4().hex[:12]}"
+
+        with closing(get_db()) as connection:
+            with connection:
+                connection.execute("""
+                    INSERT INTO books (
+                        openlibrary_key, title, author, cover_url, publication_year
+                    )
+                    VALUES (?, ?, ?, ?, ?)
+                """, (book_key, title, author or None, cover_url, year))
+
+        flash("Boka ble lagt til")
+        return redirect(url_for("admin_books"))
+
+    return render_template("admin_book_form.html", book={}, is_edit=False)
+
+@app.route("/admin/books/<book_id>/edit", methods=["GET", "POST"])
+@admin_required
+def admin_edit_book(book_id):
+    book_key = f"/works/{book_id}"
+
+    with closing(get_db()) as connection:
+        row = connection.execute("""
+            SELECT openlibrary_key, title, author, cover_url, publication_year
+            FROM books
+            WHERE openlibrary_key = ?
+        """, (book_key,)).fetchone()
+
+    if row is None:
+        abort(404)
+
+    book = dict(row)
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        author = request.form.get("author", "").strip()
+        cover_url = request.form.get("cover_url", "").strip() or None
+        year_text = request.form.get("publication_year", "").strip()
+
+        if not title:
+            flash("Tittel må fylles ut.")
+            return render_template("admin_book_form.html", book=request.form, is_edit=True)
+
+        try:
+            year = int(year_text) if year_text else None
+            if year is not None and not 0 <= year <= 9999:
+                raise ValueError
+        except ValueError:
+            flash("Publiseringsåret må være et gyldig årstall")
+            return render_template("admin_book_form.html", book=request.form, is_edit=True)
+
+        with closing(get_db()) as connection:
+            with connection:
+                connection.execute("""
+                    UPDATE books
+                    SET title = ?, author = ?, cover_url = ?, publication_year = ?
+                    WHERE openlibrary_key = ?
+                """, (title, author or None, cover_url, year, book_key))
+
+        flash("Bokdetaljene ble oppdatert")
+        return redirect(url_for("admin_books"))
+
+    book["id"] = book_id
+    return render_template("admin_book_form.html", book=book, is_edit=True)
+
+
+@app.route("/admin/books/<book_id>/delete", methods=["POST"])
+@admin_required
+def admin_delete_book(book_id):
+    book_key = f"/works/{book_id}"
+
+    with closing(get_db()) as connection:
+        book = connection.execute("""
+            SELECT title
+            FROM books
+            WHERE openlibrary_key = ?
+        """, (book_key,)).fetchone()
+
+        if book is None:
+            abort(404)
+
+        linked_loan = connection.execute("""
+            SELECT 1 FROM loans
+            WHERE openlibrary_key = ?
+            LIMIT 1
+        """, (book_key,)).fetchone()
+
+        linked_reading_list = connection.execute("""
+            SELECT 1 FROM reading_list
+            WHERE openlibrary_key = ?
+            LIMIT 1
+        """, (book_key,)).fetchone()
+
+        if linked_loan or linked_reading_list:
+            flash("Boka kan ikke slettes fordi den er knyttet til utlån eller leselister")
+            return redirect(url_for("admin_books"))
+
+        with connection:
+            connection.execute("""
+                DELETE FROM books
+                WHERE openlibrary_key = ?
+            """, (book_key,))
+
+    flash("Boka ble slettet")
+    return redirect(url_for("admin_books"))
 
 if __name__ == "__main__":
     app.run(debug=True)
